@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voxley — AI Receptionist for Restaurants & Dental Clinics</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --ink:#0a0a0f;
+  --ink2:#13131a;
+  --ink3:#1c1c26;
+  --border:#222230;
+  --border2:#2e2e3e;
+  --cream:#f5f2eb;
+  --cream2:#ede8de;
+  --gold:#c9a84c;
+  --gold2:#e8c97a;
+  --accent:#7b5ea7;
+  --accent2:#a07fd4;
+  --muted:#6a6a80;
+  --muted2:#4a4a60;
+  --text:#f0ede8;
+  --text2:#b8b4ac;
+  --green:#2dd4a0;
+  --red:#ff6b6b;
+}
+
+html{scroll-behavior:smooth;cursor:none}
+
+body{
+  background:var(--ink);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+
+/* Custom cursor */
+.cursor{
+  position:fixed;width:10px;height:10px;
+  background:var(--gold);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.1s;
+  mix-blend-mode:difference;
+}
+.cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(201,168,76,0.4);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:all 0.18s ease;
+}
+
+/* Noise overlay */
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:0.025;pointer-events:none;z-index:9990;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:24px 48px;
+  background:linear-gradient(to bottom,rgba(10,10,15,0.95),transparent);
+  backdrop-filter:blur(12px);
+}
+
+.nav-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:24px;font-weight:700;
+  letter-spacing:1px;color:var(--cream);
+}
+.nav-logo span{color:var(--gold);}
+
+.nav-links{display:none;}
+
+/* Hamburger button - always visible */
+.hamburger{
+  display:flex;
+  flex-direction:column;justify-content:center;
+  gap:5px;width:36px;height:36px;
+  background:none;border:none;cursor:pointer;
+  padding:4px;z-index:201;
+  position:relative;
+}
+
+.hamburger span{
+  display:block;width:100%;height:1.5px;
+  background:var(--cream);border-radius:2px;
+  transition:all 0.35s cubic-bezier(0.4,0,0.2,1);
+  transform-origin:center;
+}
+
+.hamburger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;transform:scaleX(0);}
+.hamburger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg);}
+
+/* Full screen menu overlay */
+.mobile-menu{
+  position:fixed;inset:0;z-index:200;
+  background:var(--ink);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:0;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.4s ease;
+}
+
+.mobile-menu.open{opacity:1;pointer-events:all;}
+
+.mobile-menu-logo{
+  position:absolute;top:24px;left:24px;
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:700;color:var(--cream);
+}
+.mobile-menu-logo span{color:var(--gold);}
+
+.mobile-nav-links{
+  display:flex;flex-direction:column;
+  align-items:center;gap:0;width:100%;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+
+.mobile-nav-link{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(32px,8vw,52px);
+  font-weight:700;letter-spacing:-1px;
+  color:var(--muted);text-decoration:none;
+  padding:18px 40px;width:100%;text-align:center;
+  border-bottom:1px solid var(--border);
+  transition:all 0.25s;
+  transform:translateY(20px);opacity:0;
+  transition:color 0.25s, transform 0.4s ease, opacity 0.4s ease;
+}
+
+.mobile-menu.open .mobile-nav-link{transform:translateY(0);opacity:1;}
+.mobile-menu.open .mobile-nav-link:nth-child(1){transition-delay:0.05s;}
+.mobile-menu.open .mobile-nav-link:nth-child(2){transition-delay:0.1s;}
+.mobile-menu.open .mobile-nav-link:nth-child(3){transition-delay:0.15s;}
+.mobile-menu.open .mobile-nav-link:nth-child(4){transition-delay:0.2s;}
+.mobile-menu.open .mobile-nav-link:nth-child(5){transition-delay:0.25s;}
+.mobile-menu.open .mobile-nav-link:nth-child(6){transition-delay:0.3s;}
+
+.mobile-nav-link:last-child{border-bottom:none;}
+.mobile-nav-link:hover{color:var(--cream);background:rgba(255,255,255,0.02);}
+.mobile-nav-link.gold{color:var(--gold);}
+.mobile-nav-link.gold:hover{color:var(--gold2);}
+
+.mobile-menu-bottom{
+  position:absolute;bottom:40px;
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+  width:100%;padding:0 24px;
+}
+
+.mobile-book-btn{
+  display:block;
+  background:var(--gold);color:var(--ink);
+  padding:16px 48px;border-radius:8px;
+  font-size:15px;font-weight:700;
+  text-decoration:none;letter-spacing:0.3px;
+  text-align:center;
+  transition:all 0.25s;
+  transform:translateY(20px);opacity:0;
+  transition:background 0.25s, transform 0.4s ease 0.35s, opacity 0.4s ease 0.35s;
+}
+
+.mobile-menu.open .mobile-book-btn{transform:translateY(0);opacity:1;}
+.mobile-book-btn:hover{background:var(--gold2);}
+
+.mobile-menu-tag{
+  font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;
+  opacity:0;transform:translateY(10px);
+  transition:opacity 0.4s ease 0.4s, transform 0.4s ease 0.4s;
+}
+.mobile-menu.open .mobile-menu-tag{opacity:1;transform:translateY(0);}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:140px 48px 80px;
+  position:relative;
+  text-align:center;
+  overflow:hidden;
+}
+
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(123,94,167,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 20% 80%, rgba(201,168,76,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 30% at 80% 60%, rgba(45,212,160,0.04) 0%, transparent 50%);
+}
+
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 80%);
+}
+
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(201,168,76,0.08);
+  border:1px solid rgba(201,168,76,0.2);
+  border-radius:100px;
+  padding:8px 18px;
+  font-size:12px;color:var(--gold);
+  letter-spacing:2px;text-transform:uppercase;
+  font-weight:600;margin-bottom:32px;
+  position:relative;
+}
+
+.hero-eyebrow::before{
+  content:'';width:6px;height:6px;
+  background:var(--gold);border-radius:50%;
+  animation:pulse 2s ease infinite;
+}
+
+@keyframes pulse{
+  0%,100%{opacity:1;transform:scale(1);}
+  50%{opacity:0.4;transform:scale(0.8);}
+}
+
+.hero h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(52px,8vw,110px);
+  font-weight:700;
+  line-height:0.95;
+  letter-spacing:-2px;
+  margin-bottom:28px;
+  position:relative;
+}
+
+.hero h1 em{
+  font-style:italic;
+  background:linear-gradient(135deg,var(--gold),var(--gold2),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.hero-sub{
+  font-size:17px;color:var(--text2);
+  max-width:520px;line-height:1.75;
+  margin-bottom:44px;position:relative;
+  font-weight:300;
+}
+
+.hero-sub strong{color:var(--cream);font-weight:500;}
+
+.hero-actions{
+  display:flex;gap:14px;align-items:center;
+  position:relative;flex-wrap:wrap;justify-content:center;
+}
+
+.btn-primary{
+  background:var(--gold);color:var(--ink);
+  padding:16px 36px;border-radius:8px;
+  font-size:15px;font-weight:600;
+  text-decoration:none;letter-spacing:0.3px;
+  transition:all 0.3s;
+  box-shadow:0 0 40px rgba(201,168,76,0.2);
+}
+.btn-primary:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 0 60px rgba(201,168,76,0.35);}
+
+.btn-secondary{
+  background:transparent;color:var(--text2);
+  padding:16px 28px;border-radius:8px;
+  font-size:15px;font-weight:400;
+  text-decoration:none;
+  border:1px solid var(--border2);
+  transition:all 0.3s;
+}
+.btn-secondary:hover{color:var(--cream);border-color:var(--muted2);}
+
+/* Hero stats */
+.hero-stats{
+  display:flex;gap:48px;margin-top:72px;
+  position:relative;
+  border-top:1px solid var(--border);
+  padding-top:40px;
+}
+
+.stat{text-align:center;}
+.stat-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:42px;font-weight:700;
+  color:var(--cream);letter-spacing:-1px;
+  line-height:1;margin-bottom:6px;
+}
+.stat-num span{color:var(--gold);}
+.stat-label{font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+
+/* MARQUEE */
+.marquee-wrap{
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  padding:16px 0;overflow:hidden;
+  background:var(--ink2);
+  position:relative;z-index:1;
+}
+
+.marquee-track{
+  display:flex;gap:0;
+  animation:marquee 25s linear infinite;
+  white-space:nowrap;
+}
+
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+.marquee-item{
+  display:inline-flex;align-items:center;gap:12px;
+  padding:0 32px;
+  font-size:12px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);font-weight:500;
+}
+
+.marquee-dot{width:4px;height:4px;background:var(--gold);border-radius:50%;opacity:0.5;}
+
+/* SECTION BASE */
+section{padding:100px 48px;max-width:1200px;margin:0 auto;}
+
+.section-tag{
+  display:inline-block;
+  font-size:11px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--gold);font-weight:600;margin-bottom:16px;
+}
+
+.section-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(38px,5vw,64px);
+  font-weight:700;line-height:1.05;
+  letter-spacing:-1.5px;margin-bottom:20px;
+}
+
+.section-title em{
+  font-style:italic;color:var(--gold);
+}
+
+.section-sub{
+  font-size:16px;color:var(--text2);
+  max-width:520px;line-height:1.75;font-weight:300;
+}
+
+/* PROBLEMS SECTION */
+.problems-section{
+  padding:100px 0;
+  background:var(--ink2);
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+
+.problems-inner{
+  max-width:1200px;margin:0 auto;padding:0 48px;
+}
+
+.problems-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1px;
+  background:var(--border);
+  border:1px solid var(--border);
+  border-radius:16px;
+  overflow:hidden;
+  margin-top:56px;
+}
+
+.problem-card{
+  background:var(--ink2);
+  padding:40px 36px;
+  position:relative;
+  transition:background 0.3s;
+}
+
+.problem-card:hover{background:var(--ink3);}
+
+.problem-icon{
+  font-size:36px;margin-bottom:20px;
+  display:block;
+}
+
+.problem-cost{
+  font-family:'Cormorant Garamond',serif;
+  font-size:36px;font-weight:700;
+  color:var(--red);letter-spacing:-1px;
+  margin-bottom:8px;line-height:1;
+}
+
+.problem-title{
+  font-size:17px;font-weight:600;
+  color:var(--cream);margin-bottom:12px;
+}
+
+.problem-desc{
+  font-size:14px;color:var(--muted);
+  line-height:1.75;font-weight:300;
+}
+
+.problem-card::after{
+  content:'';
+  position:absolute;bottom:0;left:0;right:0;
+  height:2px;background:var(--red);
+  opacity:0;transition:opacity 0.3s;
+}
+.problem-card:hover::after{opacity:1;}
+
+/* HOW IT WORKS */
+.how-section{padding:100px 48px;}
+
+.steps-wrap{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:80px;align-items:center;
+  margin-top:64px;
+}
+
+.steps-list{display:flex;flex-direction:column;gap:0;}
+
+.step{
+  display:flex;gap:24px;
+  padding:28px 0;
+  border-bottom:1px solid var(--border);
+  position:relative;
+  cursor:default;
+}
+
+.step:last-child{border-bottom:none;}
+
+.step-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:48px;font-weight:700;
+  color:var(--border2);line-height:1;
+  flex-shrink:0;width:48px;
+  transition:color 0.3s;
+}
+
+.step:hover .step-num{color:var(--gold);}
+
+.step-content{}
+.step-title{
+  font-size:17px;font-weight:600;
+  color:var(--cream);margin-bottom:8px;
+}
+.step-desc{font-size:14px;color:var(--muted);line-height:1.7;font-weight:300;}
+
+/* Flow visual */
+.flow-visual{
+  background:var(--ink2);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:32px;
+  display:flex;flex-direction:column;gap:3px;
+}
+
+.flow-title{
+  font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:20px;font-weight:600;
+}
+
+.flow-item{
+  background:var(--ink3);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px 18px;
+  display:flex;align-items:center;gap:12px;
+  font-size:13px;color:var(--text2);
+  transition:all 0.2s;
+}
+
+.flow-item:hover{border-color:var(--border2);color:var(--cream);}
+
+.flow-icon{
+  width:32px;height:32px;
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+}
+
+.flow-arrow{
+  text-align:center;color:var(--border2);
+  font-size:18px;padding:2px 0;
+}
+
+.flow-item.highlight{
+  border-color:rgba(201,168,76,0.3);
+  background:rgba(201,168,76,0.05);
+  color:var(--gold);
+}
+.flow-item.highlight .flow-icon{background:rgba(201,168,76,0.1);}
+
+/* TARGETS */
+.targets-section{
+  background:var(--ink2);
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  padding:100px 0;
+}
+.targets-inner{max-width:1200px;margin:0 auto;padding:0 48px;}
+
+.targets-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:24px;margin-top:56px;
+}
+
+.target-card{
+  background:var(--ink);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:48px;
+  position:relative;overflow:hidden;
+  transition:border-color 0.3s;
+}
+
+.target-card:hover{border-color:var(--border2);}
+
+.target-emoji{font-size:48px;margin-bottom:24px;display:block;}
+
+.target-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:36px;font-weight:700;
+  letter-spacing:-0.5px;margin-bottom:16px;
+}
+
+.target-desc{font-size:15px;color:var(--text2);line-height:1.75;font-weight:300;margin-bottom:28px;}
+
+.target-features{display:flex;flex-direction:column;gap:10px;}
+
+.target-feat{
+  display:flex;align-items:center;gap:10px;
+  font-size:13px;color:var(--muted);
+}
+
+.feat-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);flex-shrink:0;
+}
+
+.target-card::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  opacity:0;transition:opacity 0.3s;
+}
+.target-card:hover::before{opacity:1;}
+
+/* VIDEO SECTION */
+.video-section{padding:100px 48px;text-align:center;}
+
+.video-wrap{
+  max-width:800px;margin:56px auto 0;
+  background:var(--ink2);
+  border:1px solid var(--border);
+  border-radius:20px;
+  overflow:hidden;
+  position:relative;
+}
+
+.video-placeholder{
+  aspect-ratio:16/9;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--ink2),var(--ink3));
+  gap:16px;
+}
+
+.video-play{
+  width:72px;height:72px;
+  background:rgba(201,168,76,0.15);
+  border:1px solid rgba(201,168,76,0.3);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;
+  transition:all 0.3s;cursor:pointer;
+}
+
+.video-play:hover{background:rgba(201,168,76,0.25);transform:scale(1.08);}
+
+.video-label{font-size:13px;color:var(--muted);letter-spacing:1px;}
+.video-sublabel{font-size:12px;color:var(--border2);}
+
+/* PRICING */
+.pricing-section{padding:100px 48px;text-align:center;}
+
+.pricing-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:20px;margin-top:56px;text-align:left;
+}
+
+.pricing-card{
+  background:var(--ink2);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:36px;
+  position:relative;
+  transition:all 0.3s;
+}
+
+.pricing-card:hover{transform:translateY(-4px);border-color:var(--border2);}
+
+.pricing-card.featured{
+  border-color:rgba(201,168,76,0.35);
+  background:linear-gradient(135deg,rgba(201,168,76,0.06),var(--ink2));
+}
+
+.pricing-badge{
+  position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+  background:var(--gold);color:var(--ink);
+  font-size:11px;font-weight:700;
+  padding:5px 16px;border-radius:100px;
+  letter-spacing:1px;white-space:nowrap;
+}
+
+.pricing-tier{
+  font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);font-weight:600;margin-bottom:16px;
+}
+
+.pricing-price{
+  font-family:'Cormorant Garamond',serif;
+  font-size:56px;font-weight:700;
+  letter-spacing:-2px;line-height:1;
+  margin-bottom:6px;
+}
+.pricing-price span{font-size:20px;letter-spacing:0;font-weight:400;color:var(--muted);}
+
+.pricing-period{font-size:13px;color:var(--muted);margin-bottom:28px;}
+
+.pricing-divider{
+  height:1px;background:var(--border);margin-bottom:24px;
+}
+
+.pricing-features{display:flex;flex-direction:column;gap:12px;margin-bottom:32px;}
+
+.pricing-feat{
+  display:flex;align-items:flex-start;gap:10px;
+  font-size:13px;color:var(--text2);line-height:1.5;
+}
+
+.check{color:var(--green);flex-shrink:0;margin-top:1px;}
+
+.pricing-cta{
+  display:block;text-align:center;
+  padding:14px;border-radius:8px;
+  font-size:14px;font-weight:600;
+  text-decoration:none;transition:all 0.3s;
+}
+
+.pricing-cta-primary{
+  background:var(--gold);color:var(--ink);
+}
+.pricing-cta-primary:hover{background:var(--gold2);}
+
+.pricing-cta-secondary{
+  background:transparent;color:var(--text2);
+  border:1px solid var(--border2);
+}
+.pricing-cta-secondary:hover{color:var(--cream);border-color:var(--muted2);}
+
+/* Setup fee notice */
+.setup-fee-notice{
+  display:flex;align-items:flex-start;gap:16px;
+  background:rgba(201,168,76,0.06);
+  border:1px solid rgba(201,168,76,0.2);
+  border-radius:14px;
+  padding:24px 28px;
+  margin:32px 0 0;
+  text-align:left;
+}
+.setup-fee-icon{font-size:24px;flex-shrink:0;margin-top:2px;}
+.setup-fee-title{font-size:15px;font-weight:600;color:var(--gold);margin-bottom:5px;}
+.setup-fee-desc{font-size:13px;color:var(--muted);line-height:1.6;font-weight:300;}
+
+/* ROI SECTION */
+.roi-section{
+  background:var(--ink2);
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  padding:100px 0;text-align:center;
+}
+.roi-inner{max-width:1200px;margin:0 auto;padding:0 48px;}
+
+.roi-embed{
+  margin-top:56px;
+  background:var(--ink);
+  border:1px solid var(--border);
+  border-radius:20px;
+  overflow:hidden;
+}
+
+.roi-iframe-placeholder{
+  padding:80px 40px;
+  display:flex;flex-direction:column;
+  align-items:center;gap:16px;
+}
+
+.roi-calc-preview{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:16px;max-width:600px;width:100%;
+}
+
+.roi-input-mock{
+  background:var(--ink2);border:1px solid var(--border2);
+  border-radius:10px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:4px;
+}
+
+.roi-input-label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.roi-input-val{font-size:18px;font-weight:600;color:var(--cream);}
+
+.roi-result-mock{
+  grid-column:1/-1;
+  background:linear-gradient(135deg,rgba(201,168,76,0.08),rgba(123,94,167,0.05));
+  border:1px solid rgba(201,168,76,0.2);
+  border-radius:10px;padding:24px;
+  text-align:center;
+}
+
+.roi-result-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:64px;font-weight:700;
+  color:var(--gold);letter-spacing:-2px;line-height:1;
+  margin-bottom:6px;
+}
+
+.roi-result-label{font-size:13px;color:var(--muted);}
+
+.roi-calc-btn{
+  background:var(--gold);color:var(--ink);
+  padding:14px 32px;border-radius:8px;
+  font-size:14px;font-weight:600;
+  border:none;cursor:pointer;
+  margin-top:8px;transition:all 0.3s;
+}
+.roi-calc-btn:hover{background:var(--gold2);}
+
+/* FINAL CTA */
+.final-cta{
+  padding:120px 48px;text-align:center;
+  position:relative;overflow:hidden;
+}
+
+.final-cta::before{
+  content:'';position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(201,168,76,0.06) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+.final-cta h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(48px,7vw,88px);
+  font-weight:700;letter-spacing:-2px;
+  line-height:1;margin-bottom:24px;
+}
+
+.final-cta h2 em{font-style:italic;color:var(--gold);}
+
+.final-cta p{
+  font-size:17px;color:var(--text2);
+  max-width:480px;margin:0 auto 44px;
+  line-height:1.75;font-weight:300;
+}
+
+/* FOOTER */
+footer{
+  border-top:1px solid var(--border);
+  padding:48px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:20px;
+}
+
+.footer-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:700;color:var(--cream);
+}
+.footer-logo span{color:var(--gold);}
+
+.footer-links{display:flex;gap:28px;}
+.footer-links a{font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;}
+.footer-links a:hover{color:var(--cream);}
+
+.footer-copy{font-size:12px;color:var(--muted2);}
+
+/* Animations */
+.fade-up{
+  opacity:0;transform:translateY(30px);
+  transition:opacity 0.7s ease,transform 0.7s ease;
+}
+.fade-up.visible{opacity:1;transform:translateY(0);}
+
+@media(max-width:768px){
+  nav{padding:20px 24px;}
+  section,.how-section,.video-section,.pricing-section,.final-cta{padding:72px 24px;}
+  .problems-inner,.targets-inner,.roi-inner{padding:0 24px;}
+  .hero{padding:120px 24px 60px;}
+  .hero-stats{gap:28px;flex-wrap:wrap;justify-content:center;}
+  .problems-grid{grid-template-columns:1fr;}
+  .steps-wrap{grid-template-columns:1fr;gap:40px;}
+  .targets-grid{grid-template-columns:1fr;}
+  .pricing-grid{grid-template-columns:1fr;}
+  .roi-calc-preview{grid-template-columns:1fr;}
+  footer{flex-direction:column;text-align:center;padding:32px 24px;}
+  .footer-links{justify-content:center;flex-wrap:wrap;}
+}
+/* LOGIN OVERLAY */
+.login-overlay{
+  position:fixed;inset:0;z-index:300;
+  background:rgba(10,10,15,0.92);
+  backdrop-filter:blur(20px);
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.4s ease;
+}
+
+.login-overlay.open{opacity:1;pointer-events:all;}
+
+.login-box{
+  background:var(--ink2);
+  border:1px solid var(--border2);
+  border-radius:24px;
+  padding:52px 48px;
+  width:100%;max-width:420px;
+  position:relative;
+  transform:translateY(24px);
+  transition:transform 0.4s ease;
+}
+
+.login-overlay.open .login-box{transform:translateY(0);}
+
+.login-close{
+  position:absolute;top:20px;right:20px;
+  background:none;border:none;
+  color:var(--muted);font-size:18px;
+  cursor:pointer;width:32px;height:32px;
+  border-radius:8px;transition:all 0.2s;
+  display:flex;align-items:center;justify-content:center;
+}
+.login-close:hover{color:var(--cream);background:var(--ink3);}
+
+.login-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:700;
+  color:var(--cream);margin-bottom:28px;
+}
+.login-logo span{color:var(--gold);}
+
+.login-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:36px;font-weight:700;
+  letter-spacing:-1px;color:var(--cream);
+  margin-bottom:8px;
+}
+
+.login-sub{
+  font-size:14px;color:var(--muted);
+  margin-bottom:36px;font-weight:300;
+}
+
+.login-form{display:flex;flex-direction:column;gap:16px;}
+
+.login-field{display:flex;flex-direction:column;gap:7px;}
+
+.login-label{
+  font-size:11px;color:var(--muted);
+  letter-spacing:1.5px;text-transform:uppercase;font-weight:600;
+}
+
+.login-input{
+  background:var(--ink3);
+  border:1px solid var(--border2);
+  border-radius:10px;
+  padding:14px 16px;
+  color:var(--cream);
+  font-family:'DM Sans',sans-serif;
+  font-size:15px;outline:none;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+
+.login-input::placeholder{color:var(--muted2);}
+
+.login-input:focus{
+  border-color:rgba(201,168,76,0.5);
+  box-shadow:0 0 0 3px rgba(201,168,76,0.08);
+}
+
+.login-btn{
+  background:var(--gold);color:var(--ink);
+  border:none;border-radius:10px;
+  padding:15px;font-size:15px;font-weight:700;
+  font-family:'DM Sans',sans-serif;
+  cursor:pointer;margin-top:8px;
+  transition:all 0.3s;
+  box-shadow:0 0 30px rgba(201,168,76,0.2);
+}
+.login-btn:hover{background:var(--gold2);box-shadow:0 0 50px rgba(201,168,76,0.35);}
+
+.login-footer-note{
+  font-size:13px;color:var(--muted);
+  text-align:center;
+}
+.login-footer-note a{color:var(--gold);text-decoration:none;}
+.login-footer-note a:hover{color:var(--gold2);}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- MOBILE MENU OVERLAY -->
+<div class="mobile-menu" id="mobileMenu">
+  <div class="mobile-menu-logo">Voxley<span>.</span></div>
+  <nav class="mobile-nav-links">
+    <a href="#problems" class="mobile-nav-link" onclick="closeMenu()">The Problem</a>
+    <a href="#how" class="mobile-nav-link" onclick="closeMenu()">How It Works</a>
+    <a href="#pricing" class="mobile-nav-link" onclick="closeMenu()">Pricing</a>
+    <a href="#roi" class="mobile-nav-link" onclick="closeMenu()">ROI Calculator</a>
+    <a href="#demo" class="mobile-nav-link" onclick="closeMenu()">Demo</a>
+    <a href="#" class="mobile-nav-link gold" onclick="closeMenu();openLogin();">Login</a>
+  </nav>
+  <div class="mobile-menu-bottom">
+    <a href="https://calendly.com/your-link" target="_blank" class="mobile-book-btn">Book a Free Demo →</a>
+    <div class="mobile-menu-tag">AI Receptionist · 24/7 · Always On</div>
+  </div>
+</div>
+
+<!-- LOGIN PAGE OVERLAY -->
+<div class="login-overlay" id="loginOverlay">
+  <button class="login-close" onclick="closeLogin()">✕</button>
+  <div class="login-box">
+    <div class="login-logo">Voxley<span>.</span></div>
+    <div class="login-title">Client Login</div>
+    <div class="login-sub">Access your dashboard and reports</div>
+    <div class="login-form">
+      <div class="login-field">
+        <label class="login-label">Email Address</label>
+        <input type="email" class="login-input" placeholder="you@yourbusiness.com">
+      </div>
+      <div class="login-field">
+        <label class="login-label">Password</label>
+        <input type="password" class="login-input" placeholder="••••••••">
+      </div>
+      <button class="login-btn" onclick="handleLogin()">Sign In →</button>
+      <div class="login-footer-note">Don't have access yet? <a href="https://calendly.com/your-link" target="_blank">Book a demo</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Voxley<span>.</span></div>
+  <div class="nav-links">
+    <a href="#problems">The Problem</a>
+    <a href="#how">How It Works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#roi">ROI Calculator</a>
+    <a href="#" style="color:var(--muted);" onclick="openLogin();return false;">Login</a>
+    <a href="https://calendly.com/your-link" target="_blank" class="nav-cta">Book a Demo</a>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" style="max-width:100%;padding:140px 48px 80px;">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-eyebrow">AI Receptionist · Always On</div>
+
+  <h1>
+    Your business<br>
+    <em>never misses</em><br>
+    a call again
+  </h1>
+
+  <p class="hero-sub">
+    Voxley is a 24/7 AI receptionist for <strong>restaurants</strong> and <strong>dental clinics</strong>. It answers every call, takes orders, books appointments, and captures every lead — while you focus on running your business.
+  </p>
+
+  <div class="hero-actions">
+    <a href="https://calendly.com/your-link" target="_blank" class="btn-primary">Book a Free Demo →</a>
+    <a href="#how" class="btn-secondary">See how it works</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">24<span>/7</span></div>
+      <div class="stat-label">Always Answering</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num"><span>$</span>0</div>
+      <div class="stat-label">Setup Cost</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">10<span>min</span></div>
+      <div class="stat-label">To Go Live</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">3<span>x</span></div>
+      <div class="stat-label">Avg ROI</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item"><span class="marquee-dot"></span>Never Miss A Call</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>24/7 Availability</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Instant Booking Confirmation</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Staff WhatsApp Alerts</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Missed Call SMS Recovery</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Customer Database Built Automatically</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Zero Training Required</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Never Miss A Call</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>24/7 Availability</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Instant Booking Confirmation</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Staff WhatsApp Alerts</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Missed Call SMS Recovery</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Customer Database Built Automatically</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Zero Training Required</span>
+  </div>
+</div>
+
+<!-- PROBLEMS -->
+<div class="problems-section" id="problems">
+  <div class="problems-inner">
+    <div class="fade-up">
+      <span class="section-tag">The Problem</span>
+      <h2 class="section-title">Every missed call is<br><em>money walking out</em></h2>
+      <p class="section-sub">Most businesses don't realise how much revenue silently disappears every month through three very fixable problems.</p>
+    </div>
+    <div class="problems-grid fade-up">
+      <div class="problem-card">
+        <span class="problem-icon">📞</span>
+        <div class="problem-cost">$1,000s/mo</div>
+        <div class="problem-title">Missed Calls = Lost Revenue</div>
+        <div class="problem-desc">Every unanswered call is a customer who just went to your competitor. They don't call back. They don't leave a voicemail. They just disappear — and so does their money.</div>
+      </div>
+      <div class="problem-card">
+        <span class="problem-icon">🗃️</span>
+        <div class="problem-cost">Zero Database</div>
+        <div class="problem-title">No Customer Database</div>
+        <div class="problem-desc">Every customer who calls is a relationship worth money. But when that call ends, they vanish from your world. No name. No number. No way to ever reach them again. Thousands of lost relationships.</div>
+      </div>
+      <div class="problem-card">
+        <span class="problem-icon">🌙</span>
+        <div class="problem-cost">Every Night</div>
+        <div class="problem-title">After Hours = Dead Hours</div>
+        <div class="problem-desc">A patient in pain calls at 9pm to book an emergency appointment. A customer wants to order for tomorrow morning. Nobody answers. That revenue never existed — until now.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how" style="max-width:1200px;">
+  <div class="fade-up">
+    <span class="section-tag">How It Works</span>
+    <h2 class="section-title">Simple for you.<br><em>Powerful for your business.</em></h2>
+  </div>
+  <div class="steps-wrap">
+    <div class="steps-list fade-up">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <div class="step-title">Customer calls your number</div>
+          <div class="step-desc">Voxley answers instantly — no hold music, no voicemail. A natural, professional AI voice greets your customer by name of your business.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <div class="step-title">Takes the order or books the appointment</div>
+          <div class="step-desc">Voxley handles the full conversation — takes food orders with customisations, or books dental appointments with date and time confirmation.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <div class="step-title">Your staff gets instant WhatsApp alert</div>
+          <div class="step-desc">The moment the call ends, your team receives a WhatsApp message with the full order or booking details. No app to check. No system to learn.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <div class="step-title">Customer receives confirmation SMS</div>
+          <div class="step-desc">Your customer gets an instant text confirming their order or appointment. Professional. Automated. Zero effort from you.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">05</div>
+        <div class="step-content">
+          <div class="step-title">Everything saved to your database</div>
+          <div class="step-desc">Every caller's details are captured automatically — building your customer database month by month for future campaigns and recall.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-visual fade-up">
+      <div class="flow-title">Live System Flow</div>
+
+      <div class="flow-item">
+        <div class="flow-icon" style="background:rgba(255,107,107,0.1);">📱</div>
+        Customer calls your number
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item highlight">
+        <div class="flow-icon">🤖</div>
+        Voxley AI answers instantly
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item">
+        <div class="flow-icon" style="background:rgba(45,212,160,0.1);">📋</div>
+        Order taken / Appointment booked
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item">
+        <div class="flow-icon" style="background:rgba(45,212,160,0.1);">💬</div>
+        Staff WhatsApp alert sent
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item">
+        <div class="flow-icon" style="background:rgba(123,94,167,0.1);">✉️</div>
+        Customer confirmation SMS sent
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item">
+        <div class="flow-icon" style="background:rgba(201,168,76,0.1);">🗃️</div>
+        Contact saved to database
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO IS IT FOR -->
+<div class="targets-section">
+  <div class="targets-inner">
+    <div class="fade-up" style="text-align:center;">
+      <span class="section-tag">Who It's For</span>
+      <h2 class="section-title">Built for two industries.<br><em>Perfected for both.</em></h2>
+    </div>
+    <div class="targets-grid fade-up">
+      <div class="target-card">
+        <span class="target-emoji">🍽️</span>
+        <div class="target-name">Restaurants</div>
+        <div class="target-desc">Stop losing orders because your staff were too busy to answer. Voxley takes orders 24/7 — including customisations, special requests, and delivery details.</div>
+        <div class="target-features">
+          <div class="target-feat"><span class="feat-dot"></span>Takes full food orders with customisations</div>
+          <div class="target-feat"><span class="feat-dot"></span>Handles table reservations</div>
+          <div class="target-feat"><span class="feat-dot"></span>Sends order details to kitchen via WhatsApp</div>
+          <div class="target-feat"><span class="feat-dot"></span>Recovers missed calls with automatic SMS</div>
+          <div class="target-feat"><span class="feat-dot"></span>Captures every customer's contact details</div>
+        </div>
+      </div>
+      <div class="target-card">
+        <span class="target-emoji">🦷</span>
+        <div class="target-name">Dental Clinics</div>
+        <div class="target-desc">Every missed call could be a patient in pain. Voxley books appointments around the clock — so no patient ever hits voicemail again.</div>
+        <div class="target-features">
+          <div class="target-feat"><span class="feat-dot"></span>Books and confirms appointments 24/7</div>
+          <div class="target-feat"><span class="feat-dot"></span>Handles emergency and after-hours calls</div>
+          <div class="target-feat"><span class="feat-dot"></span>Sends appointment reminders automatically</div>
+          <div class="target-feat"><span class="feat-dot"></span>Builds patient recall database</div>
+          <div class="target-feat"><span class="feat-dot"></span>Instant WhatsApp alert to your front desk</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIDEO -->
+<section class="video-section" id="demo" style="max-width:1200px;">
+  <div class="fade-up">
+    <span class="section-tag">Hear It Live</span>
+    <h2 class="section-title">Listen to Voxley<br><em>handle a real call</em></h2>
+    <p class="section-sub" style="margin:0 auto;">This is an actual call handled by our AI receptionist — no scripts, no edits. Just Voxley doing its job.</p>
+  </div>
+  <div class="video-wrap fade-up">
+    <div class="video-placeholder">
+      <div class="video-play">▶</div>
+      <div class="video-label">Demo Call — Coming Soon</div>
+      <div class="video-sublabel">Full call recording will be added here</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-section" id="pricing" style="max-width:1200px;">
+  <div class="fade-up">
+    <span class="section-tag">Pricing</span>
+    <h2 class="section-title">Simple pricing.<br><em>Serious results.</em></h2>
+    <p class="section-sub" style="margin:0 auto;">One-time $2,000 setup fee. Monthly plans with a signed contract.</p>
+  </div>
+  <div class="setup-fee-notice fade-up">
+    <span class="setup-fee-icon">⚡</span>
+    <div>
+      <div class="setup-fee-title">One-Time Setup Fee: $2,000</div>
+      <div class="setup-fee-desc">Covers full system setup, voice configuration, integrations, testing, and onboarding. Paid once before going live.</div>
+    </div>
+  </div>
+  <div class="pricing-grid fade-up">
+
+    <!-- Tier 1 -->
+    <div class="pricing-card">
+      <div class="pricing-tier">Tier 1 — Starter</div>
+      <div class="pricing-price">$1,200<span>/mo</span></div>
+      <div class="pricing-period">1,000 minutes included</div>
+      <div class="pricing-divider"></div>
+      <div class="pricing-features">
+        <div class="pricing-feat"><span class="check">✓</span>24/7 AI receptionist (Marco)</div>
+        <div class="pricing-feat"><span class="check">✓</span>Order taking & appointment booking</div>
+        <div class="pricing-feat"><span class="check">✓</span>Staff WhatsApp notifications</div>
+        <div class="pricing-feat"><span class="check">✓</span>Customer confirmation SMS</div>
+        <div class="pricing-feat"><span class="check">✓</span>Missed call SMS recovery</div>
+        <div class="pricing-feat"><span class="check">✓</span>Google Sheets data capture</div>
+        <div class="pricing-feat"><span class="check">✓</span>Live performance dashboard</div>
+      </div>
+      <a href="https://calendly.com/your-link" target="_blank" class="pricing-cta pricing-cta-secondary">Get Started</a>
+    </div>
+
+    <!-- Tier 2 -->
+    <div class="pricing-card featured">
+      <div class="pricing-badge">Most Popular</div>
+      <div class="pricing-tier">Tier 2 — Growth</div>
+      <div class="pricing-price">$1,500<span>/mo</span></div>
+      <div class="pricing-period">3,000 minutes included</div>
+      <div class="pricing-divider"></div>
+      <div class="pricing-features">
+        <div class="pricing-feat"><span class="check">✓</span>Everything in Tier 1</div>
+        <div class="pricing-feat"><span class="check">✓</span>HubSpot CRM integration</div>
+        <div class="pricing-feat"><span class="check">✓</span>Customer lead database</div>
+        <div class="pricing-feat"><span class="check">✓</span>Marketing campaign support</div>
+        <div class="pricing-feat"><span class="check">✓</span>Advanced analytics dashboard</div>
+        <div class="pricing-feat"><span class="check">✓</span>Monthly ROI performance report</div>
+        <div class="pricing-feat"><span class="check">✓</span>Priority support</div>
+      </div>
+      <a href="https://calendly.com/your-link" target="_blank" class="pricing-cta pricing-cta-primary">Get Started</a>
+    </div>
+
+    <!-- Tier 3 -->
+    <div class="pricing-card">
+      <div class="pricing-tier">Tier 3 — Premium</div>
+      <div class="pricing-price">$2,000<span>/mo</span></div>
+      <div class="pricing-period">6,000 minutes included</div>
+      <div class="pricing-divider"></div>
+      <div class="pricing-features">
+        <div class="pricing-feat"><span class="check">✓</span>Everything in Tier 2</div>
+        <div class="pricing-feat"><span class="check">✓</span>Automated review requests</div>
+        <div class="pricing-feat"><span class="check">✓</span>WhatsApp marketing campaigns</div>
+        <div class="pricing-feat"><span class="check">✓</span>Appointment reminder automation</div>
+        <div class="pricing-feat"><span class="check">✓</span>Custom AI personality & voice</div>
+        <div class="pricing-feat"><span class="check">✓</span>Dedicated account manager</div>
+        <div class="pricing-feat"><span class="check">✓</span>White-glove onboarding</div>
+      </div>
+      <a href="https://calendly.com/your-link" target="_blank" class="pricing-cta pricing-cta-secondary">Get Started</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ROI SECTION -->
+<div class="roi-section" id="roi">
+  <div class="roi-inner">
+    <div class="fade-up">
+      <span class="section-tag">ROI Calculator</span>
+      <h2 class="section-title">Calculate your exact<br><em>return on investment</em></h2>
+      <p class="section-sub" style="margin:0 auto;">Enter your real numbers and see exactly what Voxley generates for your business every month.</p>
+    </div>
+    <div class="roi-embed fade-up">
+      <div class="roi-iframe-placeholder">
+        <div class="roi-calc-preview">
+          <div class="roi-input-mock">
+            <div class="roi-input-label">Missed calls / month</div>
+            <div class="roi-input-val">30</div>
+          </div>
+          <div class="roi-input-mock">
+            <div class="roi-input-label">Avg appointment value</div>
+            <div class="roi-input-val">$180</div>
+          </div>
+          <div class="roi-result-mock">
+            <div class="roi-result-num">287%</div>
+            <div class="roi-result-label">Monthly ROI — Net value: $3,444 above your investment</div>
+          </div>
+        </div>
+        <a href="https://calendly.com/your-link" target="_blank" class="roi-calc-btn">Try the Full Calculator →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL CTA -->
+<section class="final-cta" style="max-width:100%;">
+  <h2 class="fade-up">Stop losing revenue<br>to <em>unanswered calls</em></h2>
+  <p class="fade-up">Takes 10 minutes to set up. No staff training. No long contracts. Just a business that never misses a call again.</p>
+  <div class="fade-up">
+    <a href="https://calendly.com/your-link" target="_blank" class="btn-primary" style="font-size:17px;padding:18px 44px;">Book a Free 15-Minute Demo →</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Voxley<span>.</span></div>
+  <div class="footer-links">
+    <a href="#problems">The Problem</a>
+    <a href="#how">How It Works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#roi">ROI Calculator</a>
+    <a href="#demo">Book Demo</a>
+  </div>
+  <div class="footer-copy">© 2026 Voxley. All rights reserved.</div>
+</footer>
+
+<script>
+// Login overlay
+function openLogin(){
+  document.getElementById('loginOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeLogin(){
+  document.getElementById('loginOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function handleLogin(){
+  const btn = document.querySelector('.login-btn');
+  btn.textContent = 'Coming Soon...';
+  btn.style.opacity = '0.7';
+  setTimeout(()=>{btn.textContent='Sign In →';btn.style.opacity='1';},2000);
+}
+// Close login on backdrop click
+document.getElementById('loginOverlay').addEventListener('click',function(e){
+  if(e.target===this)closeLogin();
+});
+
+// Hamburger menu
+function toggleMenu(){
+  const menu = document.getElementById('mobileMenu');
+  const burger = document.getElementById('hamburger');
+  const isOpen = menu.classList.contains('open');
+  if(isOpen){ closeMenu(); } else { openMenu(); }
+}
+
+function openMenu(){
+  document.getElementById('mobileMenu').classList.add('open');
+  document.getElementById('hamburger').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeMenu(){
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=mx+'px';cursor.style.top=my+'px';
+});
+
+function animRing(){
+  rx+=(mx-rx)*0.12;
+  ry+=(my-ry)*0.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.transform='translate(-50%,-50%) scale(1.6)';ring.style.borderColor='rgba(201,168,76,0.7)';});
+  el.addEventListener('mouseleave',()=>{ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.borderColor='rgba(201,168,76,0.4)';});
+});
+
+// Scroll animations
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('visible');}
+  });
+},{threshold:0.12});
+
+document.querySelectorAll('.fade-up').forEach(el=>obs.observe(el));
+</script>
+
+</body>
+</html>

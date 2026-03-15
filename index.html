@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Voxley — AI Receptionist for Restaurants & Dental Clinics</title>
+<title>Voxley — AI Receptionist for Dental Clinics</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -813,6 +813,41 @@ footer{
   footer{flex-direction:column;text-align:center;padding:32px 24px;}
   .footer-links{justify-content:center;flex-wrap:wrap;}
 }
+/* Embedded ROI Calculator */
+.roi-toggle{
+  padding:10px 24px;border-radius:8px;
+  font-size:13px;font-weight:600;
+  font-family:'DM Sans',sans-serif;
+  cursor:pointer;border:none;
+  background:none;color:var(--muted);
+  transition:all 0.2s;
+}
+.roi-toggle.active{background:var(--gold);color:var(--ink);}
+.roi-plan{
+  background:var(--ink2);border:1px solid var(--border2);
+  border-radius:10px;padding:12px;cursor:pointer;
+  transition:all 0.2s;text-align:center;
+}
+.roi-plan.selected{border-color:rgba(201,168,76,0.5);background:rgba(201,168,76,0.06);}
+.roi-field{display:flex;flex-direction:column;gap:7px;}
+.roi-label{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-weight:600;}
+.roi-prefix{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none;}
+.roi-input{
+  width:100%;background:var(--ink);border:1px solid var(--border2);
+  border-radius:10px;padding:12px 13px 12px 30px;
+  color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:15px;font-weight:500;outline:none;
+  transition:border-color 0.2s;-moz-appearance:textfield;
+}
+.roi-input::-webkit-outer-spin-button,.roi-input::-webkit-inner-spin-button{-webkit-appearance:none;}
+.roi-input:focus{border-color:rgba(201,168,76,0.5);}
+.roi-result-card{
+  background:var(--ink);border:1px solid var(--border);
+  border-radius:12px;padding:16px;
+}
+.roi-rc-label{font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:0.5px;}
+.roi-rc-val{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;letter-spacing:-1px;}
+
 /* LOGIN OVERLAY */
 .login-overlay{
   position:fixed;inset:0;z-index:300;
@@ -931,7 +966,7 @@ footer{
     <a href="#" class="mobile-nav-link gold" onclick="closeMenu();openLogin();">Login</a>
   </nav>
   <div class="mobile-menu-bottom">
-    <a href="https://calendly.com/your-link" target="_blank" class="mobile-book-btn">Book a Free Demo →</a>
+    <a href="https://calendly.com/alizainvoxley/30min" target="_blank" class="mobile-book-btn">Book a Free Demo →</a>
     <div class="mobile-menu-tag">AI Receptionist · 24/7 · Always On</div>
   </div>
 </div>
@@ -953,7 +988,7 @@ footer{
         <input type="password" class="login-input" placeholder="••••••••">
       </div>
       <button class="login-btn" onclick="handleLogin()">Sign In →</button>
-      <div class="login-footer-note">Don't have access yet? <a href="https://calendly.com/your-link" target="_blank">Book a demo</a></div>
+      <div class="login-footer-note">Don't have access yet? <a href="https://calendly.com/alizainvoxley/30min" target="_blank">Book a demo</a></div>
     </div>
   </div>
 </div>
@@ -967,7 +1002,7 @@ footer{
     <a href="#pricing">Pricing</a>
     <a href="#roi">ROI Calculator</a>
     <a href="#" style="color:var(--muted);" onclick="openLogin();return false;">Login</a>
-    <a href="https://calendly.com/your-link" target="_blank" class="nav-cta">Book a Demo</a>
+    <a href="https://calendly.com/alizainvoxley/30min" target="_blank" class="nav-cta">Book a Demo</a>
   </div>
   <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
     <span></span><span></span><span></span>
@@ -988,11 +1023,11 @@ footer{
   </h1>
 
   <p class="hero-sub">
-    Voxley is a 24/7 AI receptionist for <strong>restaurants</strong> and <strong>dental clinics</strong>. It answers every call, takes orders, books appointments, and captures every lead — while you focus on running your business.
+    Voxley is a 24/7 AI receptionist built exclusively for <strong>dental clinics</strong>. It answers every call, books appointments, and captures every lead — while you focus on running your practice.
   </p>
 
   <div class="hero-actions">
-    <a href="https://calendly.com/your-link" target="_blank" class="btn-primary">Book a Free Demo →</a>
+    <a href="https://calendly.com/alizainvoxley/30min" target="_blank" class="btn-primary">Book a Free Demo →</a>
     <a href="#how" class="btn-secondary">See how it works</a>
   </div>
 
@@ -1086,7 +1121,7 @@ footer{
         <div class="step-num">02</div>
         <div class="step-content">
           <div class="step-title">Takes the order or books the appointment</div>
-          <div class="step-desc">Voxley handles the full conversation — takes food orders with customisations, or books dental appointments with date and time confirmation.</div>
+          <div class="step-desc">Voxley handles the full conversation — books dental appointments with date and time confirmation, collects patient details, and answers common questions.</div>
         </div>
       </div>
       <div class="step">
@@ -1153,31 +1188,31 @@ footer{
   <div class="targets-inner">
     <div class="fade-up" style="text-align:center;">
       <span class="section-tag">Who It's For</span>
-      <h2 class="section-title">Built for two industries.<br><em>Perfected for both.</em></h2>
+      <h2 class="section-title">Built exclusively for<br><em>dental clinics.</em></h2>
     </div>
     <div class="targets-grid fade-up">
       <div class="target-card">
-        <span class="target-emoji">🍽️</span>
-        <div class="target-name">Restaurants</div>
-        <div class="target-desc">Stop losing orders because your staff were too busy to answer. Voxley takes orders 24/7 — including customisations, special requests, and delivery details.</div>
-        <div class="target-features">
-          <div class="target-feat"><span class="feat-dot"></span>Takes full food orders with customisations</div>
-          <div class="target-feat"><span class="feat-dot"></span>Handles table reservations</div>
-          <div class="target-feat"><span class="feat-dot"></span>Sends order details to kitchen via WhatsApp</div>
-          <div class="target-feat"><span class="feat-dot"></span>Recovers missed calls with automatic SMS</div>
-          <div class="target-feat"><span class="feat-dot"></span>Captures every customer's contact details</div>
-        </div>
-      </div>
-      <div class="target-card">
         <span class="target-emoji">🦷</span>
-        <div class="target-name">Dental Clinics</div>
-        <div class="target-desc">Every missed call could be a patient in pain. Voxley books appointments around the clock — so no patient ever hits voicemail again.</div>
+        <div class="target-name">Independent Dental Clinics</div>
+        <div class="target-desc">Every missed call could be a patient in pain who just booked with your competitor. Voxley answers every call 24/7 — so no patient ever hits voicemail again.</div>
         <div class="target-features">
           <div class="target-feat"><span class="feat-dot"></span>Books and confirms appointments 24/7</div>
           <div class="target-feat"><span class="feat-dot"></span>Handles emergency and after-hours calls</div>
-          <div class="target-feat"><span class="feat-dot"></span>Sends appointment reminders automatically</div>
-          <div class="target-feat"><span class="feat-dot"></span>Builds patient recall database</div>
           <div class="target-feat"><span class="feat-dot"></span>Instant WhatsApp alert to your front desk</div>
+          <div class="target-feat"><span class="feat-dot"></span>Automatic SMS confirmation to every patient</div>
+          <div class="target-feat"><span class="feat-dot"></span>Recovers missed calls with automatic follow-up</div>
+        </div>
+      </div>
+      <div class="target-card">
+        <span class="target-emoji">🏥</span>
+        <div class="target-name">Solo Practitioners & Group Practices</div>
+        <div class="target-desc">Whether you run a solo practice or a multi-dentist clinic — Voxley scales to your call volume and builds your patient database automatically every single day.</div>
+        <div class="target-features">
+          <div class="target-feat"><span class="feat-dot"></span>Scales from 20 to 100+ calls per day</div>
+          <div class="target-feat"><span class="feat-dot"></span>Builds patient recall database automatically</div>
+          <div class="target-feat"><span class="feat-dot"></span>Monthly ROI report showing exact results</div>
+          <div class="target-feat"><span class="feat-dot"></span>No staff training — works from day one</div>
+          <div class="target-feat"><span class="feat-dot"></span>Goes live in 7 days — fully configured</div>
         </div>
       </div>
     </div>
@@ -1231,7 +1266,7 @@ footer{
         <div class="pricing-feat"><span class="check">✓</span>Google Sheets data capture</div>
         <div class="pricing-feat"><span class="check">✓</span>Live performance dashboard</div>
       </div>
-      <a href="https://calendly.com/your-link" target="_blank" class="pricing-cta pricing-cta-secondary">Get Started</a>
+      <a href="https://calendly.com/alizainvoxley/30min" target="_blank" class="pricing-cta pricing-cta-secondary">Get Started</a>
     </div>
 
     <!-- Tier 2 -->
@@ -1250,7 +1285,7 @@ footer{
         <div class="pricing-feat"><span class="check">✓</span>Monthly ROI performance report</div>
         <div class="pricing-feat"><span class="check">✓</span>Priority support</div>
       </div>
-      <a href="https://calendly.com/your-link" target="_blank" class="pricing-cta pricing-cta-primary">Get Started</a>
+      <a href="https://calendly.com/alizainvoxley/30min" target="_blank" class="pricing-cta pricing-cta-primary">Get Started</a>
     </div>
 
     <!-- Tier 3 -->
@@ -1268,7 +1303,7 @@ footer{
         <div class="pricing-feat"><span class="check">✓</span>Dedicated account manager</div>
         <div class="pricing-feat"><span class="check">✓</span>White-glove onboarding</div>
       </div>
-      <a href="https://calendly.com/your-link" target="_blank" class="pricing-cta pricing-cta-secondary">Get Started</a>
+      <a href="https://calendly.com/alizainvoxley/30min" target="_blank" class="pricing-cta pricing-cta-secondary">Get Started</a>
     </div>
 
   </div>
@@ -1283,23 +1318,94 @@ footer{
       <p class="section-sub" style="margin:0 auto;">Enter your real numbers and see exactly what Voxley generates for your business every month.</p>
     </div>
     <div class="roi-embed fade-up">
-      <div class="roi-iframe-placeholder">
-        <div class="roi-calc-preview">
-          <div class="roi-input-mock">
-            <div class="roi-input-label">Missed calls / month</div>
-            <div class="roi-input-val">30</div>
+
+      <!-- Business toggle removed - dental only -->
+      <div style="display:flex;justify-content:center;padding:32px 0 0;">
+        <div style="display:inline-flex;gap:4px;background:var(--ink);border:1px solid var(--border);border-radius:12px;padding:6px;">
+          <button class="roi-toggle active" id="rToggleDental">🦷 Dental Clinic Calculator</button>
+        </div>
+      </div>
+
+      <!-- Plan selector -->
+      <div style="padding:24px 32px 0;">
+        <div style="font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:12px;">Select Your Voxley Plan</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+          <div class="roi-plan selected" onclick="selectRoiPlan(this,1500,1200)" id="rp1">
+            <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;">Tier 1</div>
+            <div style="font-size:11px;color:var(--muted);">1,500 mins/mo</div>
+            <div style="font-size:13px;font-weight:700;color:var(--accent-light2);">$1,200/mo</div>
           </div>
-          <div class="roi-input-mock">
-            <div class="roi-input-label">Avg appointment value</div>
-            <div class="roi-input-val">$180</div>
+          <div class="roi-plan" onclick="selectRoiPlan(this,3000,1500)" id="rp2">
+            <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;">Tier 2</div>
+            <div style="font-size:11px;color:var(--muted);">3,000 mins/mo</div>
+            <div style="font-size:13px;font-weight:700;color:var(--accent-light2);">$1,500/mo</div>
           </div>
-          <div class="roi-result-mock">
-            <div class="roi-result-num">287%</div>
-            <div class="roi-result-label">Monthly ROI — Net value: $3,444 above your investment</div>
+          <div class="roi-plan" onclick="selectRoiPlan(this,6000,2000)" id="rp3">
+            <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;">Tier 3</div>
+            <div style="font-size:11px;color:var(--muted);">6,000 mins/mo</div>
+            <div style="font-size:13px;font-weight:700;color:var(--accent-light2);">$2,000/mo</div>
           </div>
         </div>
-        <a href="https://calendly.com/your-link" target="_blank" class="roi-calc-btn">Try the Full Calculator →</a>
       </div>
+
+      <!-- Inputs -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px 32px 0;">
+        <div class="roi-field">
+          <label class="roi-label">Missed calls / month</label>
+          <div style="position:relative;">
+            <span class="roi-prefix">#</span>
+            <input type="number" class="roi-input" id="rMissed" placeholder="30" min="0" oninput="liveCalc()">
+          </div>
+        </div>
+        <div class="roi-field">
+          <label class="roi-label" id="rAvgLabel">Avg appointment value</label>
+          <div style="position:relative;">
+            <span class="roi-prefix">$</span>
+            <input type="number" class="roi-input" id="rAvg" placeholder="180" min="0" oninput="liveCalc()">
+          </div>
+        </div>
+        <div class="roi-field">
+          <label class="roi-label">Receptionist hourly rate</label>
+          <div style="position:relative;">
+            <span class="roi-prefix">$</span>
+            <input type="number" class="roi-input" id="rStaff" placeholder="22" min="0" oninput="liveCalc()">
+          </div>
+        </div>
+        <div class="roi-field">
+          <label class="roi-label" id="rAfterLabel">After-hours calls / month</label>
+          <div style="position:relative;">
+            <span class="roi-prefix">#</span>
+            <input type="number" class="roi-input" id="rAfter" placeholder="15" min="0" oninput="liveCalc()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Results -->
+      <div style="padding:24px 32px 32px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+          <div class="roi-result-card" style="border-top:2px solid var(--green2);">
+            <div class="roi-rc-label">Missed Call Recovery</div>
+            <div class="roi-rc-val" id="rR1" style="color:#2dd4a0;">$0</div>
+          </div>
+          <div class="roi-result-card" style="border-top:2px solid var(--gold);">
+            <div class="roi-rc-label">Staff Hours Saved</div>
+            <div class="roi-rc-val" id="rR2" style="color:var(--gold);">$0</div>
+          </div>
+          <div class="roi-result-card" style="border-top:2px solid #a07fd4;">
+            <div class="roi-rc-label">After Hours Revenue</div>
+            <div class="roi-rc-val" id="rR3" style="color:#a07fd4;">$0</div>
+          </div>
+        </div>
+        <div style="background:linear-gradient(135deg,rgba(201,168,76,0.08),rgba(123,94,167,0.05));border:1px solid rgba(201,168,76,0.2);border-radius:14px;padding:28px;text-align:center;">
+          <div style="font-size:11px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:12px;">Your Monthly ROI</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:72px;font-weight:700;letter-spacing:-3px;line-height:1;background:linear-gradient(135deg,var(--gold),#e8c97a,#a07fd4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;" id="rROI">0%</div>
+          <div style="font-size:14px;color:var(--muted);margin-top:10px;">Net monthly value: <strong style="color:#2dd4a0;" id="rNet">$0</strong> above your investment</div>
+        </div>
+        <div style="text-align:center;margin-top:20px;">
+          <a href="https://calendly.com/alizainvoxley/30min" target="_blank" class="roi-calc-btn">Book a Free Demo — Let's Get You This ROI →</a>
+        </div>
+      </div>
+
     </div>
   </div>
 </div>
@@ -1309,7 +1415,7 @@ footer{
   <h2 class="fade-up">Stop losing revenue<br>to <em>unanswered calls</em></h2>
   <p class="fade-up">Takes 10 minutes to set up. No staff training. No long contracts. Just a business that never misses a call again.</p>
   <div class="fade-up">
-    <a href="https://calendly.com/your-link" target="_blank" class="btn-primary" style="font-size:17px;padding:18px 44px;">Book a Free 15-Minute Demo →</a>
+    <a href="https://calendly.com/alizainvoxley/30min" target="_blank" class="btn-primary" style="font-size:17px;padding:18px 44px;">Book a Free 15-Minute Demo →</a>
   </div>
 </section>
 
@@ -1327,6 +1433,42 @@ footer{
 </footer>
 
 <script>
+// ROI Calculator — Dental Only
+let roiMins = 1500;
+let roiPrice = 1200;
+
+function setRoiMode(mode){
+  // dental only — no toggle needed
+}
+
+function selectRoiPlan(el, mins, price){
+  document.querySelectorAll('.roi-plan').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+  roiMins = mins; roiPrice = price;
+  liveCalc();
+}
+
+function liveCalc(){
+  const missed = parseFloat(document.getElementById('rMissed').value) || 0;
+  const avg = parseFloat(document.getElementById('rAvg').value) || 0;
+  const staff = parseFloat(document.getElementById('rStaff').value) || 0;
+  const after = parseFloat(document.getElementById('rAfter').value) || 0;
+
+  const r1 = missed * 0.25 * avg;
+  const r2 = (roiMins / 60) * staff;
+  const r3 = after * 0.25 * avg;
+  const total = r1 + r2 + r3;
+  const net = total - roiPrice;
+  const roi = roiPrice > 0 ? ((total - roiPrice) / roiPrice * 100) : 0;
+
+  const fmt = n => '$' + Math.round(n).toLocaleString();
+  document.getElementById('rR1').textContent = fmt(r1);
+  document.getElementById('rR2').textContent = fmt(r2);
+  document.getElementById('rR3').textContent = fmt(r3);
+  document.getElementById('rROI').textContent = Math.max(0,Math.round(roi)) + '%';
+  document.getElementById('rNet').textContent = fmt(Math.max(0,net));
+}
+
 // Login overlay
 function openLogin(){
   document.getElementById('loginOverlay').classList.add('open');
